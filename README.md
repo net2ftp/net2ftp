@@ -365,7 +365,7 @@ Database changes, if a release has any, are listed under *Upgrading* and must be
 | `site.robots_disallow` | `[]` | Extra paths for `robots.txt`, e.g. `['/test/']` on production when a test installation runs in that sub-folder |
 | `site.operator`, `address`, `email`, `abuse_email`, `privacy_email`, `jurisdiction`, `authority` | example values | Your details, used in the privacy policy, disclaimer and forms. **The privacy policy and disclaimer are templates**: they show a warning until `operator` is changed, and should be checked by a lawyer |
 | `site.notify_email` | `''` | E-mail new abuse reports and GDPR requests to this address (needs PHP `mail()`) |
-| `site.download_url`, `site.source_url` | `''` | Links on the Download page (e.g. your release page and repository) |
+| `site.download_url`, `site.source_url`, `site.docker_url` | `''` | Buttons on the Download page (e.g. your release page, repository and Docker image) |
 | `site.requests_dir`, `site.requests_per_hour` | `storage/requests`, `5` | Where submitted forms are saved; form submissions allowed per IP per hour |
 | `site.pages` | `true` | `false` turns `page.php` off |
 

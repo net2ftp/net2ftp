@@ -4,6 +4,7 @@ $L = [
     'file' => 'Bestand', 'size' => 'Grootte', 'date' => 'Datum',
     'check' => 'Controleer de download: %1$s (Linux), %2$s (macOS) of %3$s (Windows PowerShell) moet dezelfde waarde tonen.',
     'releases' => 'Alle versies', 'source' => 'Broncode',
+    'docker' => 'Docker-image',
     'none' => 'Er is op deze server nog geen download gepubliceerd. Vraag het de beheerder:',
 ];
 ?>

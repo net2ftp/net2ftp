@@ -4,6 +4,7 @@ $L = [
     'file' => '文件', 'size' => '大小', 'date' => '日期',
     'check' => '检查下载的文件：%1$s（Linux）、%2$s（macOS）或 %3$s（Windows PowerShell）必须显示相同的值。',
     'releases' => '所有版本', 'source' => '源代码',
+    'docker' => 'Docker 镜像',
     'none' => '此服务器上尚未发布任何下载。请联系管理员：',
 ];
 ?>

@@ -4,6 +4,7 @@
  * Each translated install.php prints them with $code['…'].
  */
 $code = [
+    'docker' => "curl -O https://raw.githubusercontent.com/net2ftp/net2ftp/main/compose.yaml\nnano compose.yaml\ndocker compose up -d",
     'apt' => 'sudo apt install apache2 libapache2-mod-php php php-curl php-zip php-mbstring php-mysql php-xml mariadb-server',
     'unpack' => "sudo unzip net2ftp-v2.zip -d /var/www/\ncd /var/www/net2ftp-v2\nsudo chown -R www-data:www-data storage\nsudo chmod 750 storage storage/tmp",
     'db' => "sudo mysql -e \"CREATE DATABASE net2ftp CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci\"\n"

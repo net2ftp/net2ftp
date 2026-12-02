@@ -6,6 +6,11 @@ require N2F_ROOT . '/src/pages/_shared/install_code.php';
 <p class="pg-lead">在裝有 Apache、PHP 和 MySQL 的 Linux 伺服器上大約需要 15 分鐘。您需要具有 sudo 權限的 shell 存取。
   請先<a href="<?= $h($url('download')) ?>">下載</a>安裝包並檢查其 SHA-256。</p>
 
+<h2>快速方式：Docker</h2>
+<p>使用 Docker，三個指令即可啟動 <?= $h($app) ?> 及 MariaDB 資料庫。首次啟動前，請修改 <?= $c('compose.yaml') ?> 中的兩個密碼：</p>
+<?= $pre('docker') ?>
+<p>之後 <?= $h($app) ?> 會在 <?= $c('http://localhost:8080') ?> 上執行。公開網站請在前面加上啟用 HTTPS 的反向代理。所有設定（例如管理員密碼）都是環境變數：請參閱 <a href="https://github.com/net2ftp/net2ftp#docker" target="_blank" rel="noopener">README 中的 Docker 章節</a>。不使用 Docker 時，請依照下列步驟操作。</p>
+
 <h2>1. 安裝 PHP 及其擴充套件</h2>
 <p>在 Debian 或 Ubuntu 上：</p>
 <?= $pre('apt') ?>

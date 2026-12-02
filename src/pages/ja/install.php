@@ -6,6 +6,11 @@ require N2F_ROOT . '/src/pages/_shared/install_code.php';
 <p class="pg-lead">Apache、PHP、MySQL が動作する Linux サーバーで約 15 分です。sudo が使えるシェルアクセスが必要です。
   まずパッケージを<a href="<?= $h($url('download')) ?>">ダウンロード</a>し、SHA-256 を確認してください。</p>
 
+<h2>簡単な方法: Docker</h2>
+<p>Docker なら、3 つのコマンドで <?= $h($app) ?> を MariaDB データベースと一緒に起動できます。初回起動の前に <?= $c('compose.yaml') ?> の 2 つのパスワードを変更してください:</p>
+<?= $pre('docker') ?>
+<p>その後 <?= $h($app) ?> は <?= $c('http://localhost:8080') ?> で動作します。公開サイトでは、HTTPS 対応のリバースプロキシの後ろに置いてください。管理者パスワードなどの設定はすべて環境変数です。<a href="https://github.com/net2ftp/net2ftp#docker" target="_blank" rel="noopener">README の Docker の章</a>を参照してください。Docker を使わない場合は、以下の手順に従ってください。</p>
+
 <h2>1. PHP と拡張機能をインストールする</h2>
 <p>Debian または Ubuntu の場合：</p>
 <?= $pre('apt') ?>

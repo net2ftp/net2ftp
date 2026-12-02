@@ -6,6 +6,11 @@ require N2F_ROOT . '/src/pages/_shared/install_code.php';
 <p class="pg-lead">Environ 15 minutes sur un serveur Linux avec Apache, PHP et MySQL. Il vous faut un accès shell avec sudo.
   <a href="<?= $h($url('download')) ?>">Téléchargez</a> d'abord le paquet et vérifiez son SHA-256.</p>
 
+<h2>La voie rapide : Docker</h2>
+<p>Avec Docker, trois commandes lancent <?= $h($app) ?> avec une base de données MariaDB. Changez les deux mots de passe dans <?= $c('compose.yaml') ?> avant le premier démarrage :</p>
+<?= $pre('docker') ?>
+<p><?= $h($app) ?> tourne alors sur <?= $c('http://localhost:8080') ?>. Pour un site public, placez-le derrière un proxy inverse avec HTTPS. Tous les réglages, comme le mot de passe d'administration, sont des variables d'environnement : voir <a href="https://github.com/net2ftp/net2ftp#docker" target="_blank" rel="noopener">Docker dans le README</a>. Sans Docker, suivez les étapes ci-dessous.</p>
+
 <h2>1. Installer PHP et ses extensions</h2>
 <p>Sur Debian ou Ubuntu :</p>
 <?= $pre('apt') ?>

@@ -4,6 +4,7 @@ $L = [
     'file' => 'Fichier', 'size' => 'Taille', 'date' => 'Date',
     'check' => 'Vérifiez le téléchargement : %1$s (Linux), %2$s (macOS) ou %3$s (Windows PowerShell) doit afficher la même valeur.',
     'releases' => 'Toutes les versions', 'source' => 'Code source',
+    'docker' => 'Image Docker',
     'none' => 'Aucun téléchargement n\'est encore publié sur ce serveur. Demandez à l\'administrateur :',
 ];
 ?>

@@ -6,6 +6,11 @@ require N2F_ROOT . '/src/pages/_shared/install_code.php';
 <p class="pg-lead">نحو 15 دقيقة على خادم Linux يعمل عليه Apache وPHP وMySQL. تحتاج إلى وصول إلى سطر الأوامر مع صلاحيات sudo.
   أولًا <a href="<?= $h($url('download')) ?>">نزّل</a> الحزمة وتحقق من قيمة SHA-256 الخاصة بها.</p>
 
+<h2>الطريقة السريعة: Docker</h2>
+<p>مع Docker، تشغّل ثلاثة أوامر <?= $h($app) ?> مع قاعدة بيانات MariaDB. غيّر كلمتي المرور في <?= $c('compose.yaml') ?> قبل التشغيل الأول:</p>
+<?= $pre('docker') ?>
+<p>بعد ذلك يعمل <?= $h($app) ?> على <?= $c('http://localhost:8080') ?>. للموقع العام، ضعه خلف وكيل عكسي (reverse proxy) مع HTTPS. كل الإعدادات، مثل كلمة مرور المشرف، متغيرات بيئة: راجع <a href="https://github.com/net2ftp/net2ftp#docker" target="_blank" rel="noopener">قسم Docker في README</a>. بدون Docker، اتبع الخطوات أدناه.</p>
+
 <h2>1. ثبّت PHP وإضافاته</h2>
 <p>على Debian أو Ubuntu:</p>
 <?= $pre('apt') ?>

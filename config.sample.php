@@ -239,8 +239,9 @@ return [
         'jurisdiction'  => 'Switzerland',                      // courts / applicable law named in the disclaimer
         'authority'     => 'the Federal Data Protection and Information Commissioner (FDPIC), www.edoeb.admin.ch',
         'notify_email'  => '',                                 // e-mail new abuse/GDPR requests here (needs PHP mail())
-        'download_url'  => '',                                 // e.g. https://github.com/you/net2ftp-v2/releases
-        'source_url'    => '',                                 // e.g. https://github.com/you/net2ftp-v2
+        'download_url'  => '',                                 // e.g. https://github.com/net2ftp/net2ftp/releases
+        'source_url'    => '',                                 // e.g. https://github.com/net2ftp/net2ftp
+        'docker_url'    => '',                                 // e.g. https://hub.docker.com/r/net2ftp/net2ftp
         'requests_dir'  => __DIR__ . '/storage/requests',      // submitted forms (outside public/, writable)
         'requests_per_hour' => 5,                              // per IP, against form spam
     ],

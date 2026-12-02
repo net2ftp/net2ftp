@@ -6,6 +6,11 @@ require N2F_ROOT . '/src/pages/_shared/install_code.php';
 <p class="pg-lead">כ-15 דקות בשרת Linux עם Apache,‏ PHP ו-MySQL. נדרשת גישת מעטפת עם sudo.
   קודם <a href="<?= $h($url('download')) ?>">הורידו</a> את החבילה ובדקו את ה-SHA-256 שלה.</p>
 
+<h2>הדרך המהירה: Docker</h2>
+<p>עם Docker, שלוש פקודות מפעילות את <?= $h($app) ?> יחד עם מסד נתונים MariaDB. לפני ההפעלה הראשונה, החליפו את שתי הסיסמאות ב-<?= $c('compose.yaml') ?>:</p>
+<?= $pre('docker') ?>
+<p>לאחר מכן <?= $h($app) ?> פועל בכתובת <?= $c('http://localhost:8080') ?>. באתר ציבורי, הציבו אותו מאחורי reverse proxy עם HTTPS. כל ההגדרות, כמו סיסמת המנהל, הן משתני סביבה: ראו <a href="https://github.com/net2ftp/net2ftp#docker" target="_blank" rel="noopener">Docker ב-README</a>. בלי Docker, עקבו אחר השלבים שלהלן.</p>
+
 <h2>1. התקנת PHP וההרחבות</h2>
 <p>ב-Debian או ב-Ubuntu:</p>
 <?= $pre('apt') ?>

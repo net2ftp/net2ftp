@@ -4,6 +4,7 @@ $L = [
     'file' => 'File', 'size' => 'Size', 'date' => 'Date',
     'check' => 'Check the download: %1$s (Linux), %2$s (macOS) or %3$s (Windows PowerShell) must show the same value.',
     'releases' => 'All releases', 'source' => 'Source code',
+    'docker' => 'Docker image',
     'none' => 'No download is published on this server yet. Ask the administrator:',
 ];
 ?>

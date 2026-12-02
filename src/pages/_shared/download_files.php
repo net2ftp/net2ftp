@@ -32,10 +32,11 @@ $mb = static fn(int $b) => number_format($b / 1048576, 1) . ' MB';
   </table>
   <p class="pg-small"><?= sprintf($L['check'], '<code dir="ltr">sha256sum ' . $h($files[0]['name']) . '</code>', '<code dir="ltr">shasum -a 256</code>', '<code dir="ltr">Get-FileHash</code>') ?></p>
 <?php endif ?>
-<?php if (!empty($site['download_url']) || !empty($site['source_url'])): ?>
+<?php if (!empty($site['download_url']) || !empty($site['source_url']) || !empty($site['docker_url'])): ?>
   <p class="pg-buttons">
-    <?php if (!empty($site['download_url'])): ?><a class="btn btn-primary" href="<?= $h($site['download_url']) ?>" rel="noopener"><?= $h($L['releases']) ?></a><?php endif ?>
-    <?php if (!empty($site['source_url'])): ?><a class="btn btn-ghost" href="<?= $h($site['source_url']) ?>" rel="noopener"><?= $h($L['source']) ?></a><?php endif ?>
+    <?php if (!empty($site['download_url'])): ?><a class="btn btn-primary" href="<?= $h($site['download_url']) ?>" target="_blank" rel="noopener"><?= $h($L['releases']) ?></a><?php endif ?>
+    <?php if (!empty($site['source_url'])): ?><a class="btn btn-ghost" href="<?= $h($site['source_url']) ?>" target="_blank" rel="noopener"><?= $h($L['source']) ?></a><?php endif ?>
+    <?php if (!empty($site['docker_url'])): ?><a class="btn btn-ghost" href="<?= $h($site['docker_url']) ?>" target="_blank" rel="noopener"><?= $h($L['docker'] ?? 'Docker') ?></a><?php endif ?>
   </p>
 <?php endif ?>
 <?php if (!$files && empty($site['download_url'])): ?>

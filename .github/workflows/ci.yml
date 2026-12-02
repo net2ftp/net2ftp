@@ -1,0 +1,33 @@
+# Checks on every push and pull request: PHP syntax on the oldest and newest supported PHP,
+# and that the Docker image builds and answers.
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.1', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: none
+      - name: PHP syntax
+        run: find . -name '*.php' -not -path './lib/*' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start the image
+        run: |
+          docker build -t net2ftp:ci .
+          docker run -d --name n2f -p 8080:80 net2ftp:ci
+          for i in $(seq 1 30); do curl -fsS http://localhost:8080/api.php?action=session && break; sleep 2; done
+          curl -fsS http://localhost:8080/ | grep -q 'net2ftp'
+          docker logs n2f

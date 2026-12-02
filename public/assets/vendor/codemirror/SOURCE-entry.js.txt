@@ -1,0 +1,140 @@
+// net2ftp v2 — CodeMirror 6 bundle (built with esbuild into public/assets/vendor/codemirror.js)
+import { EditorState, Compartment } from '@codemirror/state';
+import {
+  EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection,
+  dropCursor, rectangularSelection, crosshairCursor, highlightSpecialChars,
+} from '@codemirror/view';
+import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
+import { searchKeymap, highlightSelectionMatches, openSearchPanel } from '@codemirror/search';
+import { autocompletion, completionKeymap, closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete';
+import {
+  indentOnInput, bracketMatching, foldGutter, foldKeymap, syntaxHighlighting, StreamLanguage, indentUnit,
+} from '@codemirror/language';
+import { classHighlighter } from '@lezer/highlight';
+const legacy = (mod, name) => mod.then((m) => StreamLanguage.define(m[name]));
+const L = {
+  php: () => import('@codemirror/lang-php').then((m) => m.php()),
+  html: () => import('@codemirror/lang-html').then((m) => m.html()),
+  css: () => import('@codemirror/lang-css').then((m) => m.css()),
+  js: (opts) => import('@codemirror/lang-javascript').then((m) => m.javascript(opts)),
+  json: () => import('@codemirror/lang-json').then((m) => m.json()),
+  xml: () => import('@codemirror/lang-xml').then((m) => m.xml()),
+  python: () => import('@codemirror/lang-python').then((m) => m.python()),
+  sql: () => import('@codemirror/lang-sql').then((m) => m.sql()),
+  markdown: () => import('@codemirror/lang-markdown').then((m) => m.markdown()),
+  yaml: () => import('@codemirror/lang-yaml').then((m) => m.yaml()),
+  shell: () => legacy(import('@codemirror/legacy-modes/mode/shell'), 'shell'),
+  properties: () => legacy(import('@codemirror/legacy-modes/mode/properties'), 'properties'),
+  perl: () => legacy(import('@codemirror/legacy-modes/mode/perl'), 'perl'),
+  ruby: () => legacy(import('@codemirror/legacy-modes/mode/ruby'), 'ruby'),
+  lua: () => legacy(import('@codemirror/legacy-modes/mode/lua'), 'lua'),
+  docker: () => legacy(import('@codemirror/legacy-modes/mode/dockerfile'), 'dockerFile'),
+  nginx: () => legacy(import('@codemirror/legacy-modes/mode/nginx'), 'nginx'),
+};
+
+/** Pick a language from the file name. Returns [loader, label]; the grammar is downloaded only when needed. */
+export function languageFor(filename) {
+  const name = filename.toLowerCase();
+  const ext = name.includes('.') ? name.slice(name.lastIndexOf('.') + 1) : '';
+  if (name === 'dockerfile' || name.endsWith('.dockerfile')) return [L.docker, 'Dockerfile'];
+  if (name === '.htaccess' || name === '.env' || name.startsWith('.env.')) return [L.properties, name === '.htaccess' ? 'Apache' : 'ENV'];
+  if (name.endsWith('nginx.conf')) return [L.nginx, 'Nginx'];
+  switch (ext) {
+    case 'php': case 'phtml': case 'php3': case 'php4': case 'php5': case 'php7': case 'php8': case 'inc': return [L.php, 'PHP'];
+    case 'html': case 'htm': case 'xhtml': case 'tpl': case 'twig': case 'vue': case 'svelte': return [L.html, 'HTML'];
+    case 'css': case 'scss': case 'less': return [L.css, 'CSS'];
+    case 'js': case 'mjs': case 'cjs': return [() => L.js(), 'JavaScript'];
+    case 'jsx': return [() => L.js({ jsx: true }), 'JSX'];
+    case 'ts': case 'mts': case 'cts': return [() => L.js({ typescript: true }), 'TypeScript'];
+    case 'tsx': return [() => L.js({ jsx: true, typescript: true }), 'TSX'];
+    case 'json': case 'webmanifest': case 'map': return [L.json, 'JSON'];
+    case 'xml': case 'svg': case 'xsd': case 'xsl': case 'xslt': case 'rss': case 'atom': case 'plist': case 'wsdl': return [L.xml, 'XML'];
+    case 'py': case 'pyw': return [L.python, 'Python'];
+    case 'sql': return [L.sql, 'SQL'];
+    case 'md': case 'markdown': return [L.markdown, 'Markdown'];
+    case 'yml': case 'yaml': return [L.yaml, 'YAML'];
+    case 'sh': case 'bash': case 'zsh': case 'ksh': return [L.shell, 'Shell'];
+    case 'ini': case 'conf': case 'cfg': case 'properties': case 'env': case 'toml': return [L.properties, 'INI'];
+    case 'pl': case 'pm': case 'cgi': return [L.perl, 'Perl'];
+    case 'rb': return [L.ruby, 'Ruby'];
+    case 'lua': return [L.lua, 'Lua'];
+    default: return [null, 'Text'];
+  }
+}
+
+const theme = EditorView.theme({
+  '&': { height: '100%', fontSize: '13px', color: 'var(--text)', backgroundColor: 'var(--surface)' },
+  '.cm-scroller': { fontFamily: 'var(--mono)', lineHeight: '20px' },
+  '.cm-content': { padding: '12px 0', caretColor: 'var(--accent)' },
+  '.cm-gutters': { backgroundColor: 'var(--surface-2)', color: 'var(--text-3)', borderRight: '1px solid var(--border)' },
+  '.cm-lineNumbers .cm-gutterElement': { padding: '0 10px 0 14px', minWidth: '44px' },
+  '.cm-activeLine': { backgroundColor: 'color-mix(in srgb, var(--accent) 6%, transparent)' },
+  '.cm-activeLineGutter': { backgroundColor: 'color-mix(in srgb, var(--accent) 10%, transparent)', color: 'var(--text)' },
+  '&.cm-focused .cm-cursor': { borderLeftColor: 'var(--accent)', borderLeftWidth: '2px' },
+  '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': { backgroundColor: 'color-mix(in srgb, var(--accent) 24%, transparent) !important' },
+  '.cm-selectionMatch': { backgroundColor: 'color-mix(in srgb, var(--warn) 22%, transparent)' },
+  '&.cm-focused .cm-matchingBracket': { backgroundColor: 'color-mix(in srgb, var(--success) 25%, transparent)', outline: 'none' },
+  '.cm-foldPlaceholder': { backgroundColor: 'var(--surface-3)', border: 'none', color: 'var(--text-2)' },
+  '.cm-panels': { backgroundColor: 'var(--surface-2)', color: 'var(--text)' },
+  '.cm-panels.cm-panels-bottom': { borderTop: '1px solid var(--border)' },
+  '.cm-searchMatch': { backgroundColor: 'color-mix(in srgb, var(--warn) 30%, transparent)', outline: '1px solid color-mix(in srgb, var(--warn) 60%, transparent)' },
+  '.cm-searchMatch.cm-searchMatch-selected': { backgroundColor: 'color-mix(in srgb, var(--accent) 35%, transparent)' },
+  '.cm-tooltip': { border: '1px solid var(--border)', backgroundColor: 'var(--surface)', borderRadius: '8px', boxShadow: 'var(--shadow)' },
+  '.cm-tooltip-autocomplete ul li[aria-selected]': { backgroundColor: 'var(--accent)', color: '#fff' },
+  '.cm-textfield': { border: '1px solid var(--border-strong)', borderRadius: '6px', backgroundColor: 'var(--surface)', color: 'var(--text)', padding: '3px 6px' },
+  '.cm-button': { backgroundImage: 'none', backgroundColor: 'var(--surface)', border: '1px solid var(--border-strong)', borderRadius: '6px', color: 'var(--text)' },
+});
+
+/**
+ * Create an editor.
+ * @param {{parent:HTMLElement, doc:string, filename:string, onChange?:Function, onCursor?:Function, onSave?:Function, phrases?:object}} o
+ */
+export async function createEditor(o) {
+  const [loader, label] = languageFor(o.filename);
+  let lang = [];
+  try { lang = loader ? await loader() : []; } catch { lang = []; } // highlighting is optional: plain text on failure
+  const wrapping = new Compartment();
+  const tabSize = 4;
+  const indent = /^\t/m.test(o.doc.slice(0, 20000)) ? '\t' : '    ';
+  const view = new EditorView({
+    parent: o.parent,
+    state: EditorState.create({
+      doc: o.doc,
+      extensions: [
+        lineNumbers(), highlightActiveLineGutter(), highlightSpecialChars(), history(), foldGutter(), drawSelection(),
+        dropCursor(), EditorState.allowMultipleSelections.of(true), indentOnInput(), bracketMatching(), closeBrackets(),
+        autocompletion(), rectangularSelection(), crosshairCursor(), highlightActiveLine(), highlightSelectionMatches(),
+        syntaxHighlighting(classHighlighter), EditorState.tabSize.of(tabSize), indentUnit.of(indent),
+        keymap.of([
+          { key: 'Mod-s', preventDefault: true, run: () => { o.onSave?.(); return true; } },
+          ...closeBracketsKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap, ...foldKeymap, ...completionKeymap, indentWithTab,
+        ]),
+        o.phrases ? EditorState.phrases.of(o.phrases) : [],
+        wrapping.of([]),
+        lang,
+        theme,
+        EditorView.updateListener.of((u) => {
+          if (u.docChanged) o.onChange?.();
+          if (u.selectionSet || u.docChanged) {
+            const pos = u.state.selection.main.head;
+            const line = u.state.doc.lineAt(pos);
+            o.onCursor?.(line.number, pos - line.from + 1);
+          }
+        }),
+      ],
+    }),
+  });
+  return {
+    view,
+    language: label,
+    getValue: () => view.state.doc.toString(),
+    setWrap: (on) => view.dispatch({ effects: wrapping.reconfigure(on ? EditorView.lineWrapping : []) }),
+    focus: () => view.focus(),
+    openSearch: () => openSearchPanel(view),
+    gotoLine(n) {
+      const line = view.state.doc.line(Math.max(1, Math.min(n, view.state.doc.lines)));
+      view.dispatch({ selection: { anchor: line.from, head: line.to }, effects: EditorView.scrollIntoView(line.from, { y: 'center' }) });
+    },
+    destroy: () => view.destroy(),
+  };
+}

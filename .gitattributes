@@ -1,0 +1,8 @@
+* text=auto
+*.sh text eol=lf
+Dockerfile text eol=lf
+docker/** text eol=lf
+*.png binary
+*.webp binary
+*.woff2 binary
+*.ico binary

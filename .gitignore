@@ -1,0 +1,12 @@
+/config.php
+/storage/*
+!/storage/.htaccess
+!/storage/tmp/
+/storage/tmp/*
+!/storage/tmp/.gitkeep
+/vendor/
+/dist/
+/public/downloads/*
+!/public/downloads/README.txt
+/tests/
+/tools/

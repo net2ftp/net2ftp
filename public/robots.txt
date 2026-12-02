@@ -1,0 +1,12 @@
+# net2ftp v2
+# The information pages and the login page may be indexed. The API and the admin panel are of no use
+# in search results. Share pages are not blocked here on purpose: they send "noindex" themselves,
+# which search engines can only see when they are allowed to fetch them.
+User-agent: *
+Disallow: /api.php
+# the login page asks this when it starts; without it, search engines would render an error instead of the form
+Allow: /api.php?action=session
+Disallow: /admin.php
+
+# Sitemap: add the full address of sitemap.php here, e.g.
+# Sitemap: https://www.example.com/sitemap.php

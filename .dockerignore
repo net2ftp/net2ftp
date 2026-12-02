@@ -1,0 +1,12 @@
+.git
+.github
+config.php
+storage/secret.key
+storage/tmp/*
+storage/shares
+storage/requests
+tests
+tools
+public/downloads/*.zip
+public/downloads/*.sha256
+*.log

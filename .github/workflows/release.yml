@@ -1,0 +1,73 @@
+# A version tag (e.g. v2.8.0) creates a GitHub release with the zip and its checksum, and publishes the
+# Docker image to the GitHub Container Registry (ghcr.io/<owner>/<repo>) and, when the secrets
+# DOCKERHUB_USERNAME and DOCKERHUB_TOKEN are set, to Docker Hub as <DOCKERHUB_USERNAME>/net2ftp.
+name: Release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version tag matches src/bootstrap.php
+        run: |
+          V=$(sed -n "s/^define('N2F_VERSION', '\([^']*\)');/\1/p" src/bootstrap.php)
+          test "v$V" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME but N2F_VERSION is $V"; exit 1; }
+      - name: Build the zip
+        run: sh .github/build-release.sh
+      - name: Release notes from CHANGELOG.md
+        run: |
+          V=${GITHUB_REF_NAME#v}
+          awk -v v="$V" '$0 ~ "^## "v" " {on=1; next} /^## / {on=0} on' CHANGELOG.md > dist/notes.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          body_path: dist/notes.md
+          files: |
+            dist/*.zip
+            dist/*.sha256
+
+  docker:
+    runs-on: ubuntu-latest
+    env:
+      DH_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/login-action@v3
+        if: env.DH_USER != ''
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Image names
+        id: names
+        run: |
+          V=${GITHUB_REF_NAME#v}
+          GH=ghcr.io/$(echo "$GITHUB_REPOSITORY" | tr 'A-Z' 'a-z')
+          TAGS="$GH:$V,$GH:latest"
+          [ -n "$DH_USER" ] && TAGS="$TAGS,$DH_USER/net2ftp:$V,$DH_USER/net2ftp:latest"
+          echo "tags=$TAGS" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.names.outputs.tags }}
+          labels: |
+            org.opencontainers.image.title=net2ftp
+            org.opencontainers.image.description=Web-based FTP, SFTP/SSH and Amazon S3 client
+            org.opencontainers.image.url=https://www.net2ftp.com/
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.licenses=GPL-2.0-or-later
+            org.opencontainers.image.version=${{ github.ref_name }}

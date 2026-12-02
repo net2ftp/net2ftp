@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en" class="booting">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Content Security Policy, also where public/.htaccess is not applied (nginx, "AllowOverride None", no mod_headers).
+       Keep it in step with the header in .htaccess: a browser applies both. If you add scripts from other sites
+       (statistics, ads), add their addresses to script-src / connect-src / img-src / frame-src in BOTH places.
+       frame-ancestors can't be set here (browsers ignore it in a meta tag): .htaccess sends it, app.js also refuses frames. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+  <title>net2ftp – web-based FTP, SFTP/SSH and Amazon S3 file manager</title>
+  <meta name="description" data-i18n-attr="content" content="net2ftp is a free, open-source web FTP, SFTP/SSH and Amazon S3 client: upload and resume large files, copy whole folders, edit, zip, run SSH commands and share links. Nothing to install.">
+  <meta name="keywords" content="web FTP client, online FTP, FTP in the browser, web SFTP client, Amazon S3 file manager, online file manager, FTPS, SSH, net2ftp">
+  <!-- Link previews (Facebook, LinkedIn, X, Slack, WhatsApp …). Some of them need absolute addresses:
+       replace "assets/img/og-image.png" by e.g. "https://www.example.com/assets/img/og-image.png". -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="net2ftp">
+  <meta property="og:title" content="net2ftp – web-based FTP, SFTP/SSH and Amazon S3 file manager">
+  <meta property="og:description" content="Manage files on any FTP, SFTP or Amazon S3 server from your browser. Free and open source, nothing to install.">
+  <meta property="og:image" content="assets/img/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="modulepreload" href="assets/js/app.js">
+  <link rel="modulepreload" href="assets/js/grid.js">
+  <link rel="modulepreload" href="assets/js/api.js">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<noscript><div class="noscript" dir="auto">net2ftp requires JavaScript, but it is disabled in your browser. Please enable JavaScript and reload the page.</div></noscript>
+<div id="topbar-progress" aria-hidden="true"></div>
+
+<!-- ============================================================ icon sprite -->
+<svg width="0" height="0" class="sprite" aria-hidden="true">
+  <defs>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6c.6 0 1.2.3 1.6.7L12 7h6.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-folder-open" viewBox="0 0 24 24"><path d="M4 19 6.4 11.6A2 2 0 0 1 8.3 10.2H20a1 1 0 0 1 1 1.3l-2 6.3a2 2 0 0 1-1.9 1.2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-folder-plus" viewBox="0 0 24 24"><path d="M12 11v6M9 14h6"/><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></symbol>
+    <symbol id="i-folder-up" viewBox="0 0 24 24"><path d="M12 17v-6M9 13.5l3-3 3 3"/><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+    <symbol id="i-file-plus" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></symbol>
+    <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+    <symbol id="i-file-code" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M10 12.5 8 14.5l2 2M14 12.5l2 2-2 2"/></symbol>
+    <symbol id="i-file-image" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5"/><circle cx="9.5" cy="9.5" r="1.6"/><path d="m20 15-4.5-4.5L6 20"/></symbol>
+    <symbol id="i-file-zip" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M10 5h1M10 8h1M10 11h1M9.5 14h2v3h-2z"/></symbol>
+    <symbol id="i-file-pdf" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8.5 17v-4h1.2a1.2 1.2 0 0 1 0 2.4H8.5M13 13v4h.8a1.6 1.6 0 0 0 1.6-1.6v-.8A1.6 1.6 0 0 0 13.8 13z"/></symbol>
+    <symbol id="i-file-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8.5 12h7M8.5 15h7M8.5 18h4"/></symbol>
+    <symbol id="i-file-audio" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
+    <symbol id="i-file-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 7.5V19l-4 1.5v-8z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 4.3 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 10v4M12 17h.01"/></symbol>
+    <symbol id="i-spinner" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9" /></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-zip" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M12 12v5M9.5 14.5 12 17l2.5-2.5"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+    <symbol id="i-rename" viewBox="0 0 24 24"><path d="M4 7h9M4 12h6M4 17h5"/><path d="M14 20h2l6-6-2-2-6 6z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-move" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M9 13.5h6M12.5 11l2.5 2.5-2.5 2.5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3M16 17l5-5-5-5M21 12H9"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 9 3 3-3 3M12.5 15H17"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="7" rx="2"/><rect x="3.5" y="13" width="17" height="7" rx="2"/><path d="M7.5 7.5h.01M7.5 16.5h.01"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 19a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 9.5a4.8 4.8 0 0 1-.5 9.5z"/></symbol>
+    <symbol id="i-bucket" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="2.5"/><path d="M4 6l1.8 12.3c.2 1.5 3 2.7 6.2 2.7s6-1.2 6.2-2.7L20 6"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M18.5 4.5 21 7"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-pencil-line" viewBox="0 0 24 24"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M13 20h7"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></symbol>
+    <symbol id="i-perms" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 7.5-2"/><path d="M12 14.5v2"/></symbol>
+    <symbol id="i-unzip" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="M14 3v5h5v3M10 5h1M10 8h1M10 11h1"/><path d="M17 14v7M14 18l3 3 3-3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.4 3 8.2 7 9.5 4-1.3 7-5.1 7-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+  </defs>
+</svg>
+
+<!-- ============================================================ login -->
+<main id="login-view" class="login portal" hidden>
+  <header class="portal-top"><div class="portal-wrap">
+    <a class="brand" href="./" translate="no"><img src="assets/img/logo.svg" alt="" width="30" height="30"><span>net2ftp</span></a>
+    <nav class="portal-nav full-only" aria-label="Information" data-i18n-attr="aria-label">
+      <a href="page.php?p=screenshots" data-i18n>Screenshots</a><a href="page.php?p=features" data-i18n>Features</a><a href="page.php?p=download" data-i18n>Download</a><a href="page.php?p=help" data-i18n>How to use</a><a href="page.php?p=install" data-i18n>Install</a><a href="page.php?p=guides" data-i18n>Guides</a>
+    </nav>
+    <label class="lang-select" title="Language"><svg class="ico"><use href="#i-globe"/></svg><select id="lang-select" aria-label="Language" translate="no"></select></label>
+  </div></header>
+
+  <section class="portal-hero"><div class="portal-wrap portal-grid">
+    <div class="portal-side">
+      <div class="portal-intro">
+        <h1 data-i18n>Your servers and cloud storage, one tab away.</h1>
+        <p data-i18n>Browse, upload, edit and organise files on any FTP, SFTP or Amazon S3 server — straight from your browser. Nothing to install.</p>
+        <div class="portal-protos"><span>FTP</span><span>FTPS</span><span>SFTP / SSH</span><span>Amazon S3</span></div>
+      </div>
+      <section class="servers" aria-labelledby="servers-title">
+        <header class="servers-head"><h2 id="servers-title" data-i18n>Your servers</h2><span id="servers-count" class="servers-count"></span></header>
+        <div id="recent" class="server-list" role="list" translate="no"></div>
+        <div id="servers-empty" class="servers-empty">
+          <svg class="ico"><use href="#i-server"/></svg>
+          <p id="servers-empty-on" data-i18n>Servers you connect to will appear here, so you can reconnect with one click.</p>
+          <p id="servers-empty-off" data-i18n-html>To see your servers here next time, allow “Preferences” in the <button type="button" class="link-btn" data-cookie-settings>cookie settings</button>.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="login-panel">
+      <div class="login-card">
+        <h2 data-i18n>Connect</h2>
+        <p class="muted login-sub" data-i18n>Choose a protocol and enter your server details.</p>
+
+        <div id="sys-error" class="sys-error" role="alert" hidden></div>
+        <p id="login-notice" class="notice" hidden></p>
+
+        <div class="seg" role="tablist" aria-label="Protocol" data-i18n-attr="aria-label">
+          <button type="button" class="seg-btn" role="tab" data-proto="ftp"><svg class="ico"><use href="#i-server"/></svg>FTP</button>
+          <button type="button" class="seg-btn" role="tab" data-proto="sftp"><svg class="ico"><use href="#i-terminal"/></svg>SFTP / SSH</button>
+          <button type="button" class="seg-btn" role="tab" data-proto="s3"><svg class="ico"><use href="#i-cloud"/></svg>Amazon S3</button>
+          <span class="seg-ind" aria-hidden="true"></span>
+        </div>
+
+        <form id="login-form" autocomplete="on" novalidate>
+          <input type="hidden" name="protocol" value="ftp">
+          <p id="proto-msg" class="alert" role="alert" hidden></p>
+          <p id="login-info" class="info-note" hidden></p>
+
+          <div class="row" data-show="ftp sftp">
+            <label class="field grow"><span data-i18n>Server</span>
+              <input class="input" name="host" placeholder="ftp.example.com" autocomplete="url" spellcheck="false" autocapitalize="off" required></label>
+            <label class="field port"><span data-i18n>Port</span>
+              <input class="input" name="port" inputmode="numeric" placeholder="21" maxlength="5"></label>
+          </div>
+          <label class="field" data-show="ftp sftp"><span data-i18n>Username</span>
+            <input class="input" name="username" autocomplete="username" spellcheck="false" autocapitalize="off" placeholder="Leave empty for anonymous FTP" data-i18n-attr="placeholder"></label>
+
+          <label class="field" data-show="sftp"><span data-i18n>Authentication</span>
+            <select class="input" id="auth-method" name="authMethod">
+              <option value="password" data-i18n>Password</option>
+              <option value="key" data-i18n>Private key</option>
+            </select></label>
+
+          <label class="field" id="pass-field" data-show="ftp sftp"><span data-i18n>Password</span>
+            <input class="input" type="password" name="password" autocomplete="current-password"></label>
+
+          <div id="key-fields" data-show="sftp" hidden>
+            <label class="field"><span><span data-i18n>Private key</span> <small class="muted">(OpenSSH / PEM / PuTTY)</small></span>
+              <textarea class="input mono" name="privateKey" rows="3" spellcheck="false" placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"></textarea></label>
+            <div class="row">
+              <label class="btn btn-ghost btn-file"><svg class="ico"><use href="#i-key"/></svg><span data-i18n>Load key file</span><input type="file" id="key-file" hidden></label>
+              <label class="field grow"><span class="sr-only" data-i18n>Passphrase</span>
+                <input class="input" type="password" name="passphrase" placeholder="Key passphrase (optional)" data-i18n-attr="placeholder" autocomplete="off"></label>
+            </div>
+          </div>
+
+          <label class="field" data-show="s3"><span data-i18n>Access key ID</span>
+            <input class="input mono" name="accessKey" autocomplete="username" spellcheck="false" autocapitalize="off" placeholder="AKIA…"></label>
+          <label class="field" data-show="s3"><span data-i18n>Secret access key</span>
+            <input class="input mono" type="password" name="secretKey" autocomplete="current-password"></label>
+          <div class="row" data-show="s3">
+            <label class="field grow"><span data-i18n>Region</span>
+              <input class="input" name="region" list="aws-regions" placeholder="eu-central-2" spellcheck="false" autocapitalize="off"></label>
+            <label class="field grow"><span><span data-i18n>Bucket</span> <small class="muted" data-i18n>(optional)</small></span>
+              <input class="input" name="bucket" placeholder="All buckets" data-i18n-attr="placeholder" spellcheck="false" autocapitalize="off"></label>
+          </div>
+
+          <details class="advanced">
+            <summary data-i18n>Advanced options</summary>
+            <label class="field" data-show="ftp sftp"><span data-i18n>Start in directory</span>
+              <input class="input" name="initialDir" placeholder="/public_html" spellcheck="false"></label>
+            <div class="toggles" data-show="ftp">
+              <label class="switch"><input type="checkbox" name="passive" checked><span></span><em data-i18n>Passive mode</em></label>
+              <label class="switch"><input type="checkbox" name="ssl"><span></span><em data-i18n>FTP over TLS (FTPS)</em></label>
+            </div>
+            <label class="field" data-show="s3"><span><span data-i18n>Custom endpoint</span> <small class="muted" data-i18n>(S3-compatible: Exoscale, Infomaniak, MinIO, R2…)</small></span>
+              <input class="input" name="endpoint" placeholder="https://sos-ch-gva-2.exo.io" spellcheck="false" autocapitalize="off"></label>
+            <label class="field" data-show="s3"><span><span data-i18n>Session token</span> <small class="muted" data-i18n>(temporary credentials)</small></span>
+              <input class="input mono" type="password" name="sessionToken" autocomplete="off"></label>
+          </details>
+
+          <label class="check" id="remember-wrap" hidden><input type="checkbox" name="remember" checked> <span data-i18n>Remember this connection on this device</span> <small class="muted" data-i18n>(including the password)</small></label>
+          <p id="remember-off" class="muted small remember-off" hidden data-i18n-html>To remember connections on this device, allow “Preferences” in the <button type="button" class="link-btn" data-cookie-settings>cookie settings</button>.</p>
+
+          <p id="ftp-plain-warn" class="muted small plain-warn" hidden><svg class="ico ico-sm"><use href="#i-alert"/></svg><span data-i18n>Plain FTP sends your password unencrypted. Use FTP over TLS (Advanced options) or SFTP if your server supports it.</span></p>
+          <p id="login-error" class="alert" role="alert" hidden></p>
+          <div class="login-actions">
+            <button id="fp-btn" class="btn btn-ghost fp-btn" type="button" hidden><svg class="ico"><use href="#i-shield"/></svg><span data-i18n>Check server fingerprint</span></button>
+            <button id="login-btn" class="btn btn-primary btn-block btn-lg" type="submit"><span data-i18n>Connect</span></button>
+          </div>
+          <p id="fp-ok" class="fp-ok" hidden></p>
+        </form>
+      </div>
+      <p class="login-foot"><span data-i18n>All actions are logged for security.</span></p>
+      <p id="ftp-handler" class="login-foot ftp-handler" hidden><button type="button" class="link-btn" id="ftp-handler-btn"><svg class="ico ico-sm"><use href="#i-server"/></svg><span data-i18n>Open FTP links with net2ftp</span></button><span class="full-only"> · <a href="page.php?p=ftp-links" data-i18n>How it works</a></span></p>
+    </section>
+  </div></section>
+
+  <section class="portal-band full-only"><div class="portal-wrap">
+    <h2 data-i18n>Everything you need, in a browser tab</h2>
+    <p class="portal-band-sub" data-i18n>The tools of a desktop FTP client, without installing one.</p>
+    <div class="portal-tiles">
+      <div class="portal-tile"><svg class="ico"><use href="#i-bolt"/></svg><h3 data-i18n>Fast browsing</h3><p data-i18n>Opens folders with 10,000 files instantly, with sorting, filtering and keyboard control.</p></div>
+      <div class="portal-tile"><svg class="ico"><use href="#i-edit"/></svg><h3 data-i18n>Edit in place</h3><p data-i18n>A code editor with syntax highlighting for PHP, HTML, CSS, JavaScript and 20 more languages.</p></div>
+      <div class="portal-tile"><svg class="ico"><use href="#i-unzip"/></svg><h3 data-i18n>Zip and unzip</h3><p data-i18n>Download folders as one zip file, and extract archives directly on the server.</p></div>
+      <div class="portal-tile"><svg class="ico"><use href="#i-share"/></svg><h3 data-i18n>Share links</h3><p data-i18n>Expiring download links with a password and a download limit.</p></div>
+      <div class="portal-tile"><svg class="ico"><use href="#i-upload"/></svg><h3 data-i18n>Resumable transfers</h3><p data-i18n>Uploads and downloads of any size continue where they stopped, even after a lost connection or a closed browser.</p></div>
+      <div class="portal-tile"><svg class="ico"><use href="#i-copy"/></svg><h3 data-i18n>Large jobs, no timeouts</h3><p data-i18n>Copy, move and delete whole folder trees, with progress, pause and resume.</p></div>
+      <div class="portal-tile"><svg class="ico"><use href="#i-terminal"/></svg><h3 data-i18n>SSH terminal</h3><p data-i18n>Run shell commands in the current folder of an SFTP server, right next to your files.</p></div>
+      <div class="portal-tile"><svg class="ico"><use href="#i-globe"/></svg><h3 data-i18n>Works everywhere</h3><p data-i18n>On computers, tablets and phones, in 11 languages, in light and dark mode.</p></div>
+    </div>
+  </div></section>
+
+  <section class="portal-safe full-only"><div class="portal-wrap portal-safe-grid">
+    <a class="portal-shot" href="page.php?p=screenshots"><img src="assets/img/screenshots/browse.webp" alt="" loading="lazy" width="720" height="450"></a>
+    <div>
+      <h2 data-i18n>Safe by design</h2>
+      <ul class="portal-checks">
+        <li data-i18n>Check the server fingerprint before sending your password</li>
+        <li data-i18n>Passwords encrypted, never stored in clear text and never put in links</li>
+        <li data-i18n>Every action logged, to protect server owners against abuse</li>
+        <li data-i18n>Open source: read, check and install the code yourself</li>
+        <li data-i18n>No registration: log in with your server's own user name and password</li>
+        <li data-i18n>Share links refuse programs and scripts, to keep malware out</li>
+      </ul>
+      <a class="btn btn-ghost portal-more" href="page.php?p=features"><span data-i18n>All features</span> →</a>
+    </div>
+  </div></section>
+
+  <section class="portal-faq full-only"><div class="portal-wrap">
+    <h2 data-i18n>Questions and answers</h2>
+    <div class="portal-faq-grid">
+      <div><h3 data-i18n>Is net2ftp free?</h3><p data-i18n>Yes. net2ftp is free and open source (GPL). Use it here, or install it on your own server.</p></div>
+      <div><h3 data-i18n>Is it safe to enter my FTP password?</h3><p data-i18n>Your password is only used to connect to your server. It is kept encrypted while you are logged in, never written to disk in clear text and never put in links. You can check the server's fingerprint before sending it.</p></div>
+      <div><h3 data-i18n>Which servers does it work with?</h3><p data-i18n>Any FTP or FTPS server, any SFTP/SSH server on Linux or Windows, Amazon S3, and S3-compatible storage such as MinIO, Wasabi, Cloudflare R2, Exoscale or Infomaniak.</p></div>
+      <div><h3 data-i18n>Can I transfer large files?</h3><p data-i18n>Yes. Files are sent in pieces and continue where they stopped after an interruption, and folders of any size are copied, moved and zipped without time limits.</p></div>
+    </div>
+    <p class="portal-faq-more"><a href="page.php?p=faq"><span data-i18n>More questions and answers</span> →</a></p>
+  </div></section>
+
+  <footer class="portal-foot"><div class="portal-wrap">
+    <span class="powered" data-i18n-html>Powered by <a href="https://www.net2ftp.com/">net2ftp</a></span>
+    <nav aria-label="Legal" data-i18n-attr="aria-label">
+      <a class="full-only" href="page.php?p=help" data-i18n>How to use</a><a class="full-only" href="page.php?p=install" data-i18n>Install</a><a class="full-only" href="page.php?p=download" data-i18n>Download</a><a class="full-only" href="page.php?p=guides" data-i18n>Guides</a><a href="page.php?p=abuse" data-i18n>Report abuse</a><a href="page.php?p=privacy" data-i18n>Privacy policy</a><a href="page.php?p=gdpr" data-i18n>GDPR request</a><a href="page.php?p=disclaimer" data-i18n>Disclaimer</a><button type="button" class="link-btn" data-cookie-settings data-i18n>Cookie settings</button>
+    </nav>
+  </div></footer>
+  <datalist id="aws-regions">
+    <option value="eu-central-2">Europe (Zurich)</option><option value="eu-central-1">Europe (Frankfurt)</option>
+    <option value="eu-west-1">Europe (Ireland)</option><option value="eu-west-2">Europe (London)</option>
+    <option value="eu-west-3">Europe (Paris)</option><option value="eu-south-1">Europe (Milan)</option>
+    <option value="eu-north-1">Europe (Stockholm)</option><option value="us-east-1">US East (N. Virginia)</option>
+    <option value="us-east-2">US East (Ohio)</option><option value="us-west-1">US West (N. California)</option>
+    <option value="us-west-2">US West (Oregon)</option><option value="ca-central-1">Canada (Central)</option>
+    <option value="ap-southeast-1">Asia Pacific (Singapore)</option><option value="ap-northeast-1">Asia Pacific (Tokyo)</option>
+    <option value="ap-southeast-2">Asia Pacific (Sydney)</option><option value="sa-east-1">South America (São Paulo)</option>
+  </datalist>
+</main>
+
+<!-- ============================================================ browser -->
+<div id="browser-view" class="app" hidden>
+  <header class="appbar">
+    <a class="brand" href="#" title="net2ftp" translate="no"><img src="assets/img/logo.svg" alt="" width="28" height="28"><span>net2ftp</span></a>
+    <div id="conn-pill" class="conn-pill"><span id="conn-proto" class="proto-badge">FTP</span><span id="conn-label" class="conn-label" translate="no"></span></div>
+    <div class="appbar-actions">
+      <button id="btn-search" class="btn btn-ghost" title="Search (Ctrl+Shift+F)" data-i18n-attr="title"><svg class="ico"><use href="#i-search"/></svg><span class="lbl" data-i18n>Search</span></button>
+      <button id="btn-shares" class="btn btn-ghost" title="Your share links" data-i18n-attr="title" hidden><svg class="ico"><use href="#i-share"/></svg><span class="lbl" data-i18n>Shares</span></button>
+      <button id="btn-console" class="btn btn-ghost" title="SSH terminal" data-i18n-attr="title" hidden><svg class="ico"><use href="#i-terminal"/></svg><span class="lbl" data-i18n>Terminal</span></button>
+      <button id="btn-logout" class="btn btn-ghost" title="Disconnect" data-i18n-attr="title"><svg class="ico"><use href="#i-logout"/></svg><span class="lbl" data-i18n>Log out</span></button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <section class="files card">
+      <div class="toolbar">
+        <button id="btn-up" class="icon-btn" title="Up one level (Backspace)" data-i18n-attr="title"><svg class="ico"><use href="#i-arrow-up"/></svg></button>
+        <nav id="crumbs" class="crumbs" translate="no" aria-label="Current folder" data-i18n-attr="aria-label"></nav>
+        <button id="btn-path" class="icon-btn" title="Type a path (Ctrl+L)" data-i18n-attr="title"><svg class="ico"><use href="#i-pencil-line"/></svg></button>
+        <div class="filter"><svg class="ico"><use href="#i-filter"/></svg><input id="filter" placeholder="Filter this folder" aria-label="Filter" data-i18n-attr="placeholder,aria-label" spellcheck="false"><kbd>/</kbd></div>
+        <button id="btn-link" class="icon-btn" title="Copy link to this page (for bookmarks)" data-i18n-attr="title"><svg class="ico"><use href="#i-link"/></svg></button>
+        <button id="btn-refresh" class="icon-btn" title="Refresh" data-i18n-attr="title"><svg class="ico"><use href="#i-refresh"/></svg></button>
+      </div>
+
+      <div class="actionbar">
+        <div id="ab-default" class="ab-group">
+          <button id="btn-upload" class="btn btn-primary"><svg class="ico"><use href="#i-upload"/></svg><span data-i18n>Upload</span><svg class="ico ico-sm"><use href="#i-chevron-down"/></svg></button>
+          <button id="btn-new-folder" class="btn btn-ghost"><svg class="ico"><use href="#i-folder-plus"/></svg><span class="lbl" data-i18n>New folder</span></button>
+          <button id="btn-new-file" class="btn btn-ghost"><svg class="ico"><use href="#i-file-plus"/></svg><span class="lbl" data-i18n>New file</span></button>
+          <span class="ab-hint muted" data-i18n>Tip: drag files or folders anywhere to upload</span>
+        </div>
+        <div id="ab-selection" class="ab-group ab-sel" hidden>
+          <button id="act-clear" class="icon-btn" title="Clear selection (Esc)" data-i18n-attr="title"><svg class="ico"><use href="#i-x"/></svg></button>
+          <span id="sel-count" class="sel-count"></span>
+          <span class="ab-sep"></span>
+          <button id="act-open" class="btn btn-ghost"><svg class="ico"><use href="#i-folder-open"/></svg><span class="lbl" data-i18n>Open</span></button>
+          <button id="act-edit" class="btn btn-ghost"><svg class="ico"><use href="#i-edit"/></svg><span class="lbl" data-i18n>Edit</span></button>
+          <button id="act-view" class="btn btn-ghost"><svg class="ico"><use href="#i-eye"/></svg><span class="lbl" data-i18n>View</span></button>
+          <button id="act-download" class="btn btn-ghost"><svg class="ico"><use href="#i-download"/></svg><span class="lbl" data-i18n>Download</span></button>
+          <button id="act-zip" class="btn btn-ghost"><svg class="ico"><use href="#i-zip"/></svg><span class="lbl" data-i18n>Zip</span></button>
+          <button id="act-extract" class="btn btn-ghost"><svg class="ico"><use href="#i-unzip"/></svg><span class="lbl" data-i18n>Extract</span></button>
+          <button id="act-share" class="btn btn-ghost"><svg class="ico"><use href="#i-share"/></svg><span class="lbl" data-i18n>Share</span></button>
+          <button id="act-rename" class="btn btn-ghost"><svg class="ico"><use href="#i-rename"/></svg><span class="lbl" data-i18n>Rename</span></button>
+          <button id="act-copy" class="btn btn-ghost"><svg class="ico"><use href="#i-copy"/></svg><span class="lbl" data-i18n>Copy</span></button>
+          <button id="act-move" class="btn btn-ghost"><svg class="ico"><use href="#i-move"/></svg><span class="lbl" data-i18n>Move</span></button>
+          <button id="act-perms" class="btn btn-ghost" title="Permissions (chmod/chown)" data-i18n-attr="title"><svg class="ico"><use href="#i-perms"/></svg><span class="lbl" data-i18n>Permissions</span></button>
+          <button id="act-delete" class="btn btn-ghost danger"><svg class="ico"><use href="#i-trash"/></svg><span class="lbl" data-i18n>Delete</span></button>
+        </div>
+      </div>
+
+      <div id="grid-host" class="grid-host" translate="no"></div>
+      <footer class="statusbar"><span id="status-left"></span><span class="status-right muted" data-i18n>↑↓ navigate · Enter open · Backspace up · F2 rename · Del delete</span></footer>
+    </section>
+
+    <aside id="search-panel" class="side card" hidden aria-label="Search" data-i18n-attr="aria-label">
+      <header class="side-head"><h3><svg class="ico"><use href="#i-search"/></svg><span data-i18n>Search</span></h3>
+        <button id="search-close" class="icon-btn" aria-label="Close search" data-i18n-attr="aria-label"><svg class="ico"><use href="#i-x"/></svg></button></header>
+      <form id="search-form" class="search-form">
+        <input class="input" name="needle" placeholder="Text to find…" data-i18n-attr="placeholder" spellcheck="false" autocomplete="off" required>
+        <div class="seg seg-sm">
+          <label><input type="radio" name="scope" value="content" checked><span data-i18n>In file contents</span></label>
+          <label><input type="radio" name="scope" value="name"><span data-i18n>In file names</span></label>
+        </div>
+        <input class="input" name="filePattern" placeholder="Only files matching, e.g. *.php *.js" data-i18n-attr="placeholder" spellcheck="false">
+        <div class="toggles">
+          <label class="check"><input type="checkbox" name="caseSensitive"> <span data-i18n>Match case</span></label>
+          <label class="check"><input type="checkbox" name="regex"> <span data-i18n>Regular expression</span></label>
+        </div>
+        <p class="muted small"><span data-i18n>Searches this folder and all its sub-folders:</span> <b id="search-scope" dir="ltr">/</b></p>
+        <button id="search-go" class="btn btn-primary btn-block" type="submit" data-i18n>Search</button>
+      </form>
+      <div id="search-results" class="search-results" translate="no"></div>
+    </aside>
+  </div>
+
+  <section id="console" class="console" hidden aria-label="SSH terminal" data-i18n-attr="aria-label">
+    <header class="console-head"><span><svg class="ico"><use href="#i-terminal"/></svg><span data-i18n>SSH terminal</span> <small data-i18n-html>— commands run in the current folder; <code>cd</code> changes folder</small></span>
+      <button id="console-close" class="icon-btn" aria-label="Close terminal" data-i18n-attr="aria-label"><svg class="ico"><use href="#i-x"/></svg></button></header>
+    <pre id="console-out" class="console-out" dir="ltr" translate="no"></pre>
+    <div class="console-in" dir="ltr"><span>$</span><input id="console-input" spellcheck="false" autocomplete="off" aria-label="Command" data-i18n-attr="aria-label"></div>
+  </section>
+</div>
+
+<div id="drop-overlay" class="drop-overlay" hidden>
+  <div class="drop-box"><svg class="ico"><use href="#i-upload"/></svg><p><span data-i18n>Drop to upload to</span> <b id="drop-target" dir="ltr"></b></p><small data-i18n>Files and whole folders are supported</small></div>
+</div>
+
+<div id="transfers" class="transfers">
+<aside id="jobs" class="uploads jobs" hidden aria-live="polite">
+  <header class="up-head"><span class="up-title" data-i18n>Jobs</span>
+    <button class="icon-btn up-clear" title="Clear finished" data-i18n-attr="title"><svg class="ico"><use href="#i-check"/></svg></button>
+    <button class="icon-btn up-toggle" title="Collapse" data-i18n-attr="title"><svg class="ico"><use href="#i-chevron-down"/></svg></button></header>
+  <ul class="up-list"></ul>
+</aside>
+<aside id="uploads" class="uploads" hidden aria-live="polite">
+  <header class="up-head"><span class="up-title" data-i18n>Uploads</span>
+    <button class="icon-btn up-clear" title="Clear finished" data-i18n-attr="title"><svg class="ico"><use href="#i-check"/></svg></button>
+    <button class="icon-btn up-toggle" title="Collapse" data-i18n-attr="title"><svg class="ico"><use href="#i-chevron-down"/></svg></button></header>
+  <div class="up-total"><i></i></div>
+  <ul class="up-list"></ul>
+</aside>
+</div>
+
+<div id="toasts" class="toasts"></div>
+<input type="file" id="file-input" multiple hidden>
+<input type="file" id="folder-input" webkitdirectory multiple hidden>
+
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+# net2ftp with MariaDB:   docker compose up -d   →   http://localhost:8080
+#
+# Change the two passwords below before the first start. For a public installation, put net2ftp behind
+# a reverse proxy with HTTPS (Caddy, Traefik, nginx) and set N2F_BASE_URL and N2F_TRUSTED_PROXIES.
+services:
+  net2ftp:
+    image: net2ftp/net2ftp:latest
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      N2F_DB_HOST: db
+      N2F_DB_NAME: net2ftp
+      N2F_DB_USER: net2ftp
+      N2F_DB_PASSWORD: change-this-password
+      N2F_TIMEZONE: UTC
+      # N2F_BASE_URL: https://ftp.example.com/
+      # N2F_TRUSTED_PROXIES: 172.16.0.0/12
+      # N2F_ADMIN_PASSWORD_HASH: '$$2y$$10$$…'   # admin.php; create with: docker compose exec net2ftp php -r "echo password_hash('…', PASSWORD_DEFAULT);"
+      # N2F_BLOCK_PRIVATE_NETWORKS: "false"     # to reach FTP servers in your own network
+    volumes:
+      - net2ftp-storage:/var/www/net2ftp/storage
+      # - ./config.local.php:/config/config.php:ro   # any other setting of config.sample.php
+    depends_on:
+      - db
+
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: net2ftp
+      MARIADB_USER: net2ftp
+      MARIADB_PASSWORD: change-this-password
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - net2ftp-db:/var/lib/mysql
+
+volumes:
+  net2ftp-storage:
+  net2ftp-db:
